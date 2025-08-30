@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5 Minutes in Booth</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="welcome-screen" class="container">
+    <h1>Welcome to the Photo Booth!</h1>
+    <p>Start a new session or join an existing one with your partner.</p>
+    <button id="createSessionBtn">Create a New Session</button>
+    <div class="separator">OR</div>
+    <div class="join-form">
+        <input type="text" id="sessionIdInput" placeholder="Enter session code">
+        <button id="joinSessionBtn">Join Session</button>
+    </div>
+</div>
+
+<div id="lobby-screen" class="container hidden">
+    <h2>Session Lobby</h2>
+    <p>Share this code with your partner:</p>
+    <div class="session-code-display">
+        <span id="displaySessionId"></span>
+        <button id="copyCodeBtn">Copy</button>
+    </div>
+    <p id="waitingMessage">Waiting for your partner to join...</p>
+    <p id="partnerConnectedMessage" class="hidden">Partner has connected! Click Start when you're ready.</p>
+    <button id="startSessionBtn" class="hidden">Start Session</button>
+</div>
+
+<div id="session-screen" class="container hidden">
+    <div class="timer">5:00</div>
+    <div class="video-grid">
+        <video id="localVideo" autoplay muted></video>
+        <video id="remoteVideo" autoplay></video>
+    </div>
+    
+    <div class="controls-container">
+        <div class="filter-controls">
+            <label for="filter-select">Choose a Filter:</label>
+            <select id="filter-select">
+                <option value="none">None</option>
+                <option value="grayscale">Grayscale</option>
+                <option value="sepia">Sepia</option>
+            </select>
+        </div>
+        
+        <div id="inSessionMessage" class="instruction-popup">
+            </div>
+
+        <button id="snapButton" class="hidden">Snap!</button>
+    </div>
+</div>
+
+<div id="final-screen" class="container hidden">
+    <h2>Your Photo Strip!</h2>
+    <img id="photoStrip" alt="Your Photo Strip">
+    <a id="downloadLink" download="photostrip.jpeg">
+        <button>Download</button>
+    </a>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script type="module" src="src/main.js"></script>
+
+</body>
+</html>
