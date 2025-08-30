@@ -11,7 +11,6 @@ const ICE_SERVERS = {
     ],
 };
 
-// Function to start the camera and get the local stream
 export async function startCamera() {
     try {
         localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
@@ -23,29 +22,35 @@ export async function startCamera() {
     }
 }
 
-// Function to initialize the peer connection
+// Function to capture a photo from the local video feed
+export function capturePhoto() {
+    const localVideo = document.getElementById('localVideo');
+    const canvas = document.createElement('canvas');
+    canvas.width = localVideo.videoWidth;
+    canvas.height = localVideo.videoHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(localVideo, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg'); // Returns a base64 encoded image
+}
+
 export function initPeerConnection(isCreator, roomId) {
     const socket = getSocket();
     peerConnection = new RTCPeerConnection(ICE_SERVERS);
 
-    // Add local stream tracks to the peer connection
     localStream.getTracks().forEach(track => {
         peerConnection.addTrack(track, localStream);
     });
 
-    // Event listener to receive remote streams
     peerConnection.ontrack = (event) => {
         remoteVideo.srcObject = event.streams[0];
     };
 
-    // Event listener to get ICE candidates and send them to the backend
     peerConnection.onicecandidate = (event) => {
         if (event.candidate) {
             socket.emit('ice-candidate', { candidate: event.candidate, roomId });
         }
     };
 
-    // If this user is the room creator, create an offer
     if (isCreator) {
         peerConnection.createOffer()
             .then(offer => peerConnection.setLocalDescription(offer))
@@ -55,7 +60,6 @@ export function initPeerConnection(isCreator, roomId) {
     }
 }
 
-// Function to handle a received offer
 export function handleOffer(offer, roomId) {
     const socket = getSocket();
     peerConnection.setRemoteDescription(offer)
@@ -66,17 +70,14 @@ export function handleOffer(offer, roomId) {
         });
 }
 
-// Function to handle a received answer
 export function handleAnswer(answer) {
     peerConnection.setRemoteDescription(answer);
 }
 
-// Function to handle a received ICE candidate
 export function handleIceCandidate(candidate) {
     peerConnection.addIceCandidate(candidate);
 }
 
-// Clean up the peer connection and streams
 export function closeConnection() {
     if (peerConnection) {
         peerConnection.close();
